@@ -1,0 +1,26 @@
+newmtl wood
+Ka 0.22 0.12 0.06
+Kd 1.0 1.0 1.0
+Ks 0.18 0.15 0.12
+Ns 24
+map_Kd ../textures/wood_albedo.png
+
+newmtl water
+Ka 0.02 0.08 0.11
+Kd 1.0 1.0 1.0
+Ks 0.65 0.75 0.8
+Ns 100
+map_Kd ../textures/water_albedo.png
+
+newmtl shark
+Ka 0.08 0.11 0.13
+Kd 0.34 0.43 0.46
+Ks 0.32 0.36 0.38
+Ns 48
+
+newmtl metal
+Ka 0.12 0.13 0.14
+Kd 0.58 0.64 0.67
+Ks 0.72 0.76 0.8
+Ns 90
+map_Kd ../textures/worn_metal.png
