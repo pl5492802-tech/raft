@@ -15,6 +15,7 @@ jobs:
       - name: Instalar ferramentas
         shell: bash
         run: |
+          set -euo pipefail
           apt-get update
           apt-get install -y build-essential bison flex texinfo libgmp-dev libmpfr-dev libmpc-dev curl xz-utils patch python3 cmake ninja-build git ca-certificates zstd
 
@@ -36,7 +37,7 @@ jobs:
           path: /opt/xsdk-gcc
           key: xsdk-gcc-${{ env.XSDK_COMMIT }}
 
-      - name: Criar compilador
+      - name: Criar compilador XSDK
         if: steps.cache.outputs.cache-hit != 'true'
         shell: bash
         run: |
@@ -49,37 +50,44 @@ jobs:
           set -euo pipefail
           make -C /opt/xsdk -j"$(nproc)" TOOLCHAIN=/opt/xsdk-gcc/bin/powerpc-xsdk-elf-
 
-      - name: Corrigir alvo de shaders no CMake
+      - name: Compilar glslang-xenon
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch xenon https://github.com/xenosworks/glslang-xenon.git /opt/glslang-xenon
+          cd /opt/glslang-xenon
+          python3 update_glslang_sources.py
+          cmake -S . -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DENABLE_OPT=ON \
+            -DSPIRV_SKIP_EXECUTABLES=ON \
+            -DGLSLANG_TESTS=OFF
+          cmake --build build --parallel "$(nproc)"
+          install -m 0755 build/StandAlone/glslang /opt/xsdk-gcc/bin/glslang
+          /opt/xsdk-gcc/bin/glslang --version
+
+      - name: Corrigir alvo dos shaders no CMake
         shell: bash
         run: |
           set -euo pipefail
           python3 - <<'PY'
           from pathlib import Path
-          import re
 
           path = Path("CMakeLists.txt")
           if not path.is_file():
-              raise SystemExit("ERRO: CMakeLists.txt não encontrado na raiz do repositório.")
+              raise SystemExit("ERRO: CMakeLists.txt não encontrado.")
 
           content = path.read_text(encoding="utf-8")
-          fixed, count = re.subn(
-              r"(xsdk_add_shaders\s*\(\s*)raft(?=\s|\))",
-              r"\1raft360",
-              content,
-              count=1,
-              flags=re.IGNORECASE,
-          )
+          wrong = "xsdk_add_shaders(raft raft.vert raft.frag)"
+          right = "xsdk_add_shaders(raft360 raft.vert raft.frag)"
 
-          if count:
-              path.write_text(fixed, encoding="utf-8")
-              print("Corrigido xsdk_add_shaders: alvo raft -> raft360")
-          elif re.search(r"xsdk_add_shaders\s*\(\s*raft360\b", content, re.IGNORECASE):
-              print("O alvo dos shaders já está como raft360.")
+          if wrong in content:
+              path.write_text(content.replace(wrong, right, 1), encoding="utf-8")
+              print("Corrigido alvo dos shaders: raft -> raft360")
+          elif right in content:
+              print("Alvo dos shaders já está correto.")
           else:
-              raise SystemExit(
-                  "ERRO: não encontrei xsdk_add_shaders(raft ...) em CMakeLists.txt. "
-                  "Não vou alterar outros trechos às cegas."
-              )
+              raise SystemExit("ERRO: chamada xsdk_add_shaders não reconhecida; build interrompido.")
           PY
 
       - name: Configurar Raft 360
@@ -88,7 +96,8 @@ jobs:
           set -euo pipefail
           cmake -S . -B build -G Ninja \
             -DCMAKE_TOOLCHAIN_FILE=/opt/xsdk/cmake/xsdk.cmake \
-            -DXSDK_TOOLCHAIN=/opt/xsdk-gcc
+            -DXSDK_TOOLCHAIN=/opt/xsdk-gcc \
+            -DXSDK_GLSLANG=/opt/xsdk-gcc/bin/glslang
 
       - name: Compilar Raft 360
         shell: bash
