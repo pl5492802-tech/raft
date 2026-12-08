@@ -1,0 +1,8 @@
+Raft 360 audio build correction
+
+- Replace repository-root CMakeLists.txt with this package's CMakeLists.txt.
+- Add src3d/thunder_audio_stub.cpp at the exact path.
+- Keep thunder_audio.cpp and thunder_audio.h in the repository; this CMake file no longer compiles the XAudio2-dependent .cpp.
+- Commit both changes and rerun the current workflow.
+
+This addresses the reported xaudio2.h error only. Thunder sound is temporarily silent. It does not guarantee that later build stages will pass.

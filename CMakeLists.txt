@@ -1,4 +1,5 @@
 cmake_minimum_required(VERSION 3.25)
+
 project(raft360 C CXX)
 
 add_executable(raft360
@@ -10,14 +11,12 @@ add_executable(raft360
     src3d/shark_anim.c
     src3d/obj_loader.c
     src3d/gameplay.c
-    src3d/thunder_audio.cpp
+    # Temporary silent backend: XAudio2 headers are unavailable in Linux CI.
+    src3d/thunder_audio_stub.cpp
 )
+
 set_target_properties(raft360 PROPERTIES C_STANDARD 17 C_EXTENSIONS ON)
 target_compile_options(raft360 PRIVATE -Wall -Wextra -Werror)
 
-# XSDK compiles GLSL into Xenos shader containers during the build.
-xsdk_add_shaders(raft raft.vert raft.frag)
+xsdk_add_shaders(raft360 raft.vert raft.frag)
 xsdk_add_xex(raft360)
-
-# Xbox 360 XDK XAudio2 backend for thunder playback.
-target_link_libraries(raft360 PRIVATE XAudio2)
