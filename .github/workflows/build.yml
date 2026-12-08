@@ -41,35 +41,11 @@ jobs:
           set -euo pipefail
           PREFIX=/opt/xsdk-gcc WORK=/tmp/work bash /opt/xsdk/tools/toolchain/build.sh
 
-      - name: Compilar biblioteca XSDK
+      - name: Compilar XSDK completo
         shell: bash
         run: |
           set -euo pipefail
-          make -C /opt/xsdk -j"$(nproc)" build/libxsdk.a TOOLCHAIN=/opt/xsdk-gcc/bin/powerpc-xsdk-elf-
-
-      - name: Corrigir alvo dos shaders no CMake
-        shell: bash
-        run: |
-          set -euo pipefail
-          python3 - <<'PY'
-          from pathlib import Path
-
-          cmake_file = Path("CMakeLists.txt")
-          text = cmake_file.read_text(encoding="utf-8")
-          old = "xsdk_add_shaders(raft raft.vert raft.frag)"
-          new = "xsdk_add_shaders(raft360 raft.vert raft.frag)"
-
-          if old in text:
-              cmake_file.write_text(text.replace(old, new, 1), encoding="utf-8")
-              print("Corrigido: shaders agora usam o alvo raft360.")
-          elif new in text:
-              print("Alvo dos shaders já está correto.")
-          else:
-              raise SystemExit(
-                  "Não encontrei a chamada esperada xsdk_add_shaders em CMakeLists.txt; "
-                  "parei para não modificar o projeto incorretamente."
-              )
-          PY
+          make -C /opt/xsdk -j"$(nproc)" TOOLCHAIN=/opt/xsdk-gcc/bin/powerpc-xsdk-elf-
 
       - name: Configurar e compilar Raft 360
         shell: bash
