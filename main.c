@@ -7,7 +7,7 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <string.h>
-#include "raft_shaders.h"
+#include "raft360_shaders.h"
 #include "src3d/menu_image.h"
 #include "src3d/settings_image.h"
 #include "src3d/lobby_image.h"
