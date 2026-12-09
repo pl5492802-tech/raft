@@ -12,6 +12,7 @@ static XAUDIO2_BUFFER s_buffer;
 static WAVEFORMATEX s_format;
 static float s_last_flash = 0.0f;
 static float s_last_play = -100.0f;
+static float s_volume = 1.0f;
 
 extern "C" int ThunderAudioInit(void)
 {
@@ -32,6 +33,7 @@ extern "C" int ThunderAudioInit(void)
     s_buffer.AudioBytes = (UINT32)(sizeof(g_thunder_wav)-44);
     s_buffer.pAudioData = g_thunder_wav+44;
     s_buffer.Flags = XAUDIO2_END_OF_STREAM;
+    s_voice->SetVolume(s_volume);
     return 1;
 }
 
@@ -45,6 +47,14 @@ extern "C" void ThunderAudioUpdate(float time,float flash)
         s_last_play = time;
     }
     s_last_flash = flash;
+}
+
+extern "C" void ThunderAudioSetVolume(float volume)
+{
+    if (volume < 0.0f) volume = 0.0f;
+    if (volume > 1.0f) volume = 1.0f;
+    s_volume = volume;
+    if (s_voice) s_voice->SetVolume(volume);
 }
 
 extern "C" void ThunderAudioShutdown(void)

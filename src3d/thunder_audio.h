@@ -5,6 +5,7 @@ extern "C" {
 #endif
 int ThunderAudioInit(void);
 void ThunderAudioUpdate(float time, float flash);
+void ThunderAudioSetVolume(float volume);
 void ThunderAudioShutdown(void);
 #ifdef __cplusplus
 }
