@@ -46,7 +46,7 @@ bool SaveStorageWrite(const uint8_t *data,size_t len)
     ensure_save_dir();
     if(!open_file(RAFT_SAVE_PATH,true,&h)) return false;
     IO_STATUS_BLOCK iosb={0};
-    NTSTATUS st=NtWriteFile(h,NULL,NULL,NULL,&iosb,(void *)data,(uint32_t)len,NULL);
+    NTSTATUS st=NtWriteFile(h,(uint32_t)0,NULL,NULL,&iosb,(void *)data,(uint32_t)len,NULL);
     NtClose(h);
     return NT_SUCCESS(st);
 }
@@ -56,7 +56,7 @@ bool SaveStorageRead(uint8_t *out,size_t cap,size_t *len)
     HANDLE h=0;
     if(!open_file(RAFT_SAVE_PATH,false,&h)) return false;
     IO_STATUS_BLOCK iosb={0};
-    NTSTATUS st=NtReadFile(h,NULL,NULL,NULL,&iosb,out,(uint32_t)cap,NULL);
+    NTSTATUS st=NtReadFile(h,(uint32_t)0,NULL,NULL,&iosb,out,(uint32_t)cap,NULL);
     NtClose(h);
     if(!NT_SUCCESS(st)) return false;
     *len=(size_t)iosb.information;
