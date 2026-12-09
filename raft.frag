@@ -13,12 +13,12 @@ void main()
         float caustic = pow(max(0.0, sin(v_uv.x * 2.1 + v_uv.y * 1.7) * cos(v_uv.y * 2.8 - v_uv.x * 0.6)), 7.0);
         float fresnel = pow(1.0 - clamp(n.y, 0.0, 1.0), 3.0);
         float sparkle = pow(max(dot(n, normalize(vec3(-0.34, 0.84, -0.42))), 0.0), 42.0);
-        vec3 deep = vec3(0.008, 0.105, 0.19);
-        vec3 bright = vec3(0.025, 0.34, 0.43);
-        vec3 water = mix(deep, bright, 0.28 + bands * 0.25 + caustic * 0.16);
-        water *= 0.72 + light * 0.36;
-        water += vec3(0.26, 0.48, 0.57) * fresnel * 0.22;
-        water += vec3(0.72, 0.88, 0.96) * sparkle * 0.72;
+        vec3 deep = vec3(0.015, 0.20, 0.46);
+        vec3 bright = vec3(0.06, 0.46, 0.80);
+        vec3 water = mix(deep, bright, 0.30 + bands * 0.18 + caustic * 0.06);
+        water *= 0.82 + light * 0.30;
+        water += vec3(0.45, 0.70, 0.92) * fresnel * 0.30;
+        water += vec3(0.80, 0.92, 1.0) * sparkle * 0.55;
         o_color = vec4(water, 1.0);
     } else if (kind < 1.5) {
         float grain = 0.90 + 0.055 * sin(v_uv.y * 78.0 + sin(v_uv.x * 13.0) * 2.3)
