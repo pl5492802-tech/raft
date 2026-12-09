@@ -16,7 +16,7 @@
 #define RAFT_SAVE_DIR "game:\\saves"
 #endif
 
-static bool open_file(const char *path,bool write,void **handle)
+static bool open_file(const char *path,bool write,HANDLE *handle)
 {
     ANSI_STRING name={(uint16_t)strlen(path),(uint16_t)(strlen(path)+1),(char *)path};
     OBJECT_ATTRIBUTES attr={sizeof(attr),NULL,&name,0x40 /* OBJ_CASE_INSENSITIVE */,NULL,NULL};
@@ -34,7 +34,7 @@ static void ensure_save_dir(void)
     ANSI_STRING name={(uint16_t)strlen(path),(uint16_t)(strlen(path)+1),(char *)path};
     OBJECT_ATTRIBUTES attr={sizeof(attr),NULL,&name,0x40,NULL,NULL};
     IO_STATUS_BLOCK iosb={0};
-    void *dir=NULL;
+    HANDLE dir=0;
     NTSTATUS st=NtCreateFile(&dir,0x80000000u|0x00100000u,&attr,&iosb,NULL,0x10 /* DIRECTORY */,
         1|2 /* SHARE_READ|WRITE */,3 /* FILE_OPEN_IF */,0x01|0x20 /* DIRECTORY_FILE|SYNC */);
     if(NT_SUCCESS(st)) NtClose(dir);
@@ -42,7 +42,7 @@ static void ensure_save_dir(void)
 
 bool SaveStorageWrite(const uint8_t *data,size_t len)
 {
-    void *h=NULL;
+    HANDLE h=0;
     ensure_save_dir();
     if(!open_file(RAFT_SAVE_PATH,true,&h)) return false;
     IO_STATUS_BLOCK iosb={0};
@@ -53,7 +53,7 @@ bool SaveStorageWrite(const uint8_t *data,size_t len)
 
 bool SaveStorageRead(uint8_t *out,size_t cap,size_t *len)
 {
-    void *h=NULL;
+    HANDLE h=0;
     if(!open_file(RAFT_SAVE_PATH,false,&h)) return false;
     IO_STATUS_BLOCK iosb={0};
     NTSTATUS st=NtReadFile(h,NULL,NULL,NULL,&iosb,out,(uint32_t)cap,NULL);
@@ -65,7 +65,7 @@ bool SaveStorageRead(uint8_t *out,size_t cap,size_t *len)
 
 bool SaveStorageExists(void)
 {
-    void *h=NULL;
+    HANDLE h=0;
     if(!open_file(RAFT_SAVE_PATH,false,&h)) return false;
     NtClose(h);
     return true;
