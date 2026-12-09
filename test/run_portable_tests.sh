@@ -11,3 +11,7 @@ cc -std=c17 -Wall -Wextra -Werror -I"$ROOT/src3d" \
   -lm -o "$OUT/test_wave"
 "$OUT/test_gameplay"
 "$OUT/test_wave"
+cc -std=c17 -Wall -Wextra -Werror -I"$ROOT/src3d" \
+  "$ROOT/tests/test_save.c" "$ROOT/src3d/savegame.c" "$ROOT/src3d/gameplay.c" "$ROOT/src3d/math3d.c" \
+  -lm -o "$OUT/test_save"
+"$OUT/test_save"
